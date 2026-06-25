@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>index</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;padding:20px}.box{max-width:1100px;margin:auto;background:#fff;padding:24px;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #ccc;padding:8px;text-align:center}th{background:#eee}
+.highlight{background:#fff3a3!important;outline:2px solid orange}input,select{padding:8px;margin:8px 0;width:220px}
+.summary{font-size:22px;font-weight:bold;color:#1d4ed8;margin:10px 0}
+</style></head><body><div class="box">
+<h2>해양사고 통계 조회</h2>
+<select id="year"><option value="all">전체</option></select>
+<input id="search" placeholder="연도 입력">
+<div id="sumtxt">전체 사고 건수</div><div id="sum" class="summary"></div>
+<h3>사고유형별 건수</h3>
+<table><thead><tr><th>유형</th><th>건수</th></tr></thead><tbody id="types"></tbody></table>
+<h3>전체 데이터</h3>
+<table><thead><tr><th>연도</th><th>총계</th><th>충돌</th><th>접촉</th><th>좌초</th><th>전복</th><th>화재폭발</th><th>침몰</th><th>기관손상</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<script>
+const data=[{"연도": 1998, "총계": 772, "충돌": 147, "접촉": 5, "좌초": 77, "전복": 14, "화재폭발": 60, "침몰": 84, "기관손상": 242}, {"연도": 1999, "총계": 849, "충돌": 173, "접촉": 2, "좌초": 68, "전복": 27, "화재폭발": 67, "침몰": 90, "기관손상": 269}, {"연도": 2000, "총계": 634, "충돌": 130, "접촉": 11, "좌초": 58, "전복": 19, "화재폭발": 48, "침몰": 63, "기관손상": 196}, {"연도": 2001, "총계": 610, "충돌": 141, "접촉": 15, "좌초": 60, "전복": 21, "화재폭발": 62, "침몰": 72, "기관손상": 135}, {"연도": 2002, "총계": 557, "충돌": 184, "접촉": 13, "좌초": 58, "전복": 29, "화재폭발": 42, "침몰": 55, "기관손상": 110}, {"연도": 2003, "총계": 531, "충돌": 182, "접촉": 9, "좌초": 65, "전복": 22, "화재폭발": 53, "침몰": 50, "기관손상": 57}, {"연도": 2004, "총계": 804, "충돌": 210, "접촉": 12, "좌초": 75, "전복": 35, "화재폭발": 57, "침몰": 69, "기관손상": 147}, {"연도": 2005, "총계": 658, "충돌": 172, "접촉": 10, "좌초": 46, "전복": 22, "화재폭발": 71, "침몰": 45, "기관손상": 166}, {"연도": 2006, "총계": 657, "충돌": 167, "접촉": 17, "좌초": 66, "전복": 16, "화재폭발": 41, "침몰": 25, "기관손상": 195}, {"연도": 2007, "총계": 566, "충돌": 148, "접촉": 9, "좌초": 39, "전복": 21, "화재폭발": 37, "침몰": 19, "기관손상": 185}, {"연도": 2008, "총계": 480, "충돌": 125, "접촉": 15, "좌초": 32, "전복": 8, "화재폭발": 25, "침몰": 18, "기관손상": 145}, {"연도": 2009, "총계": 723, "충돌": 160, "접촉": 10, "좌초": 43, "전복": 18, "화재폭발": 34, "침몰": 22, "기관손상": 253}, {"연도": 2010, "총계": 737, "충돌": 174, "접촉": 22, "좌초": 64, "전복": 17, "화재폭발": 25, "침몰": 22, "기관손상": 236}, {"연도": 2011, "총계": 946, "충돌": 208, "접촉": 23, "좌초": 64, "전복": 38, "화재폭발": 57, "침몰": 27, "기관손상": 261}, {"연도": 2012, "총계": 726, "충돌": 157, "접촉": 21, "좌초": 53, "전복": 25, "화재폭발": 55, "침몰": 26, "기관손상": 178}];
+const types=["충돌", "접촉", "좌초", "전복", "화재폭발", "침몰", "기관손상"];
+const year=document.getElementById('year'),search=document.getElementById('search');
+data.forEach(r=>year.add(new Option(r.연도,r.연도)));
+
+function selected(){
+ return year.value==='all'?data:data.filter(r=>String(r.연도)===year.value);
+}
+function render(){
+ const rows=selected();
+ document.getElementById('sum').textContent=rows.reduce((a,b)=>a+Number(b.총계),0);
+ document.getElementById('sumtxt').textContent=year.value==='all'?'전체 사고 건수':year.value+'년 사고 건수';
+ const tb=document.getElementById('types');tb.innerHTML='';
+ types.forEach(t=>{let s=rows.reduce((a,b)=>a+Number(b[t]),0);tb.innerHTML+=`<tr><td>${t}</td><td>${s}</td></tr>`;});
+ const body=document.getElementById('rows');body.innerHTML='';
+ const key=search.value.trim();let found=false;
+ rows.forEach(r=>{
+   const tr=document.createElement('tr');
+   if(key!=='' && String(r.연도)===key){tr.className='highlight';found=true;}
+   ['연도','총계','충돌','접촉','좌초','전복','화재폭발','침몰','기관손상'].forEach(k=>{let td=document.createElement('td');td.textContent=r[k];tr.appendChild(td);});
+   body.appendChild(tr);
+ });
+}
+year.onchange=()=>{search.value='';render();};
+search.oninput=()=>render();
+render();
+</script></body></html>
